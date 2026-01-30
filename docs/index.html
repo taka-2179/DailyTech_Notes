@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="毎日更新される技術・マネジメント記事で学ぶ個人学習サイト">
+  <title>Daily Tech Notes - 毎日の技術学習</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📚 Daily Tech Notes</h1>
+      <nav>
+        <a href="index.html">今日の記事</a>
+        <a href="archive.html">過去記事</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <div class="empty">
+        <p>記事を読み込み中...</p>
+      </div>
+    </main>
+
+    <footer>
+      <p>© 2026 Daily Tech Notes - 個人学習用</p>
+    </footer>
+  </div>
+
+  <script>
+    // 最新の記事を読み込んで表示
+    async function loadLatestArticle() {
+      const content = document.getElementById('content');
+      
+      try {
+        // articles/index.json から最新記事情報を取得
+        const response = await fetch('articles/index.json');
+        if (!response.ok) {
+          content.innerHTML = '<div class="empty"><p>まだ記事がありません。</p></div>';
+          return;
+        }
+        
+        const articles = await response.json();
+        if (articles.length === 0) {
+          content.innerHTML = '<div class="empty"><p>まだ記事がありません。</p></div>';
+          return;
+        }
+        
+        // 最新記事を取得
+        const latest = articles[0];
+        const articleResponse = await fetch(`articles/${latest.file}`);
+        const markdown = await articleResponse.text();
+        
+        // Markdownをパースして表示
+        content.innerHTML = parseMarkdown(markdown, latest);
+      } catch (error) {
+        content.innerHTML = '<div class="empty"><p>まだ記事がありません。</p></div>';
+      }
+    }
+
+    // シンプルなMarkdownパーサー
+    function parseMarkdown(markdown, meta) {
+      // フロントマターを除去
+      const content = markdown.replace(/^---[\s\S]*?---\n/, '');
+      
+      // 基本的な変換
+      let html = content
+        // 見出し
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+        // リスト
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        // リンク
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+        // 段落
+        .replace(/\n\n/g, '</p><p>')
+        // 連続するリストをulで囲む
+        .replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+      
+      // 記事テンプレートに埋め込み
+      return `
+        <article>
+          <h2>${meta.title}</h2>
+          <div class="meta">${meta.date}</div>
+          ${meta.theme ? `<div class="theme">💡 ${meta.theme}</div>` : ''}
+          <p>${html}</p>
+        </article>
+      `;
+    }
+
+    // ページ読み込み時に実行
+    loadLatestArticle();
+  </script>
+</body>
+</html>

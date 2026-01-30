@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="過去の技術記事一覧">
+    <title>過去記事 - Daily Tech Notes</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Daily Tech Notes</h1>
+            <nav>
+                <a href="index.html">今日の記事</a>
+                <a href="archive.html">過去記事</a>
+            </nav>
+        </header>
+
+        <main>
+            <h2 style="font-size: 1.1rem; margin-bottom: 1rem;">📁 過去記事一覧</h2>
+            <ul id="article-list" class="article-list">
+                <li class="empty">記事を読み込み中...</li>
+            </ul>
+        </main>
+
+        <footer>
+            <p>© 2026 Daily Tech Notes - 個人学習用</p>
+        </footer>
+    </div>
+
+    <script>
+        // 記事一覧を読み込んで表示
+        async function loadArticleList() {
+            const list = document.getElementById('article-list');
+
+            try {
+                const response = await fetch('articles/index.json');
+                if (!response.ok) {
+                    list.innerHTML = '<li class="empty">まだ記事がありません。</li>';
+                    return;
+                }
+
+                const articles = await response.json();
+                if (articles.length === 0) {
+                    list.innerHTML = '<li class="empty">まだ記事がありません。</li>';
+                    return;
+                }
+
+                // 記事一覧を生成
+                list.innerHTML = articles.map(article => `
+          <li>
+            <a href="articles/${article.file.replace('.md', '.html')}">
+              <div class="date">${article.date}</div>
+              <div class="title">${article.title}</div>
+            </a>
+          </li>
+        `).join('');
+            } catch (error) {
+                list.innerHTML = '<li class="empty">まだ記事がありません。</li>';
+            }
+        }
+
+        loadArticleList();
+    </script>
+</body>
+
+</html>
